@@ -74,6 +74,33 @@
       box-shadow: 0 4px 12px rgba(24, 27, 37, 0.08);
     }
 
+    .cart-corner {
+      position: absolute;
+      right: 0;
+      top: 50%;
+      transform: translateY(-50%);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #181b25;
+      color: #ffffff;
+      border: none;
+      border-radius: 999px;
+      padding: 10px 16px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(24, 27, 37, 0.12);
+    }
+
+    .cart-badge {
+      background: linear-gradient(90deg, #0099ff, #8a2be2, #ff2a5f);
+      color: #ffffff;
+      border-radius: 999px;
+      padding: 2px 8px;
+      font-size: 0.8rem;
+    }
+
     .hero-center {
       text-align: center;
       max-width: 640px;
@@ -200,6 +227,27 @@
       font-weight: 600;
     }
 
+    .card-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .add-cart-btn {
+      width: 100%;
+      background: #ffffff;
+      color: #181b25;
+      border: 1px solid #181b25;
+      font-weight: 700;
+      font-size: 0.9rem;
+      padding: 10px 10px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    .add-cart-btn:hover { background: #eef1f6; }
+
     .order-btn {
       display: block;
       width: 100%;
@@ -208,10 +256,9 @@
       background: #181b25;
       color: #ffffff;
       font-weight: 700;
-      font-size: 0.95rem;
-      padding: 11px 14px;
+      font-size: 0.9rem;
+      padding: 10px 10px;
       border-radius: 10px;
-      margin-top: 6px;
     }
 
     .info-bar {
@@ -247,13 +294,131 @@
 
     footer a { color: var(--accent); text-decoration: none; }
 
-    @media (max-width: 720px) {
+    /* Gaveta do carrinho */
+    .cart-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(24, 27, 37, 0.45);
+      display: none;
+      justify-content: flex-end;
+      z-index: 60;
+    }
+
+    .cart-backdrop.open { display: flex; }
+
+    .cart-drawer {
+      width: min(400px, 100vw);
+      height: 100%;
+      background: var(--surface);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      overflow-y: auto;
+      border-left: 1px solid var(--border);
+    }
+
+    .cart-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .close-cart-btn {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 10px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .cart-item {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .cart-item-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      align-items: flex-start;
+    }
+
+    .cart-qty {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .cart-qty button {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .cart-remove {
+      background: transparent;
+      border: none;
+      color: #b42318;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .cart-footer {
+      margin-top: auto;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .cart-total {
+      display: flex;
+      justify-content: space-between;
+      font-weight: 800;
+      font-size: 1rem;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #181b25;
+      color: #ffffff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      z-index: 80;
+    }
+
+    .toast.show { opacity: 1; }
+
+    @media (max-width: 820px) {
       .header-inner {
         flex-direction: column;
         gap: 14px;
       }
 
-      .brand-corner {
+      .brand-corner,
+      .cart-corner {
         position: static;
         transform: none;
       }
@@ -265,7 +430,7 @@
     }
   </style>
 </head>
-<body>
+<body id="top">
   <header>
     <div class="container header-inner">
       <a href="#top" class="brand-corner" aria-label="Início Mais COR 3D">
@@ -275,9 +440,14 @@
       <div class="hero-center">
         <h1 class="titulo-brilho">Mais COR 3D</h1>
         <p class="subtitle">
-          Explora as nossas peças em 3D, escolhe a tua cor favorita e, se te agradar, faz uma encomenda.
+          Explora as nossas peças em 3D, escolhe a tua cor favorita e junta várias peças ou cores numa só encomenda.
         </p>
       </div>
+
+      <button type="button" class="cart-corner" id="open-cart-btn" aria-label="Abrir carrinho">
+        <span>Carrinho</span>
+        <span class="cart-badge" id="cart-count">0</span>
+      </button>
     </div>
   </header>
 
@@ -295,15 +465,15 @@
     <section class="info-bar">
       <div class="info-item">
         <h3>1. Escolhe a peça e a cor</h3>
-        <p>Seleciona a tua cor favorita diretamente no cartão e clica em Encomendar.</p>
+        <p>Adiciona várias peças — ou a mesma peça em cores diferentes — ao carrinho.</p>
       </div>
       <div class="info-item">
-        <h3>2. Envio sem expor o teu contacto</h3>
-        <p>A encomenda é enviada através do nosso formulário seguro e confirmada por email.</p>
+        <h3>2. Resumo automático por email</h3>
+        <p>Recebes a confirmação com o detalhe de cada item, cor e valor total.</p>
       </div>
       <div class="info-item">
         <h3>3. Pagamento e Prazos</h3>
-        <p>Transferência bancária ou MB WAY (a pedido). Produção estimada de 2 a 5 dias úteis.</p>
+        <p>Transferência bancária ou MB WAY. Produção estimada de 2 a 5 dias úteis.</p>
       </div>
     </section>
   </main>
@@ -317,12 +487,31 @@
     </div>
   </footer>
 
+  <!-- Gaveta do carrinho -->
+  <div class="cart-backdrop" id="cart-backdrop" aria-hidden="true">
+    <aside class="cart-drawer" aria-label="Carrinho de compras">
+      <div class="cart-header">
+        <h2 style="font-size: 1.1rem;">O teu carrinho</h2>
+        <button type="button" class="close-cart-btn" id="close-cart-btn">Fechar</button>
+      </div>
+      <div id="cart-items-list"></div>
+      <div class="cart-footer">
+        <div class="cart-total">
+          <span>Total estimado</span>
+          <span id="cart-total-value">0,00 €</span>
+        </div>
+        <a href="encomenda.html" class="order-btn" id="go-checkout-link">Finalizar encomenda</a>
+      </div>
+    </aside>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="cart.js"></script>
   <script>
     const LINK_FORMULARIO = "encomenda.html";
-
     const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vToJxZuS0gGFqJibJsajjADTELV8VkJA4dV5M7gUqW95dV3z2MjAcGD9JmmQbvgdEFwq5db3bi_QHbT/pub?output=csv";
 
-    // Backup local apenas caso o Google Sheets não carregue ou não devolva produtos ativos
     const produtosFallback = [
       {
         nome: "Candeeiro Geométrico LED",
@@ -365,9 +554,27 @@
     const filterButtons = document.querySelectorAll(".filter-btn");
     document.getElementById("year").textContent = new Date().getFullYear();
 
-    function buildOrderLink(nome, cor) {
-      const sep = LINK_FORMULARIO.includes("?") ? "&" : "?";
-      return `${LINK_FORMULARIO}${sep}produto=${encodeURIComponent(nome)}&cor=${encodeURIComponent(cor)}`;
+    function parsePrecoNum(precoRaw) {
+      if (typeof precoRaw === "number") return Number.isFinite(precoRaw) ? precoRaw : null;
+      if (!precoRaw) return null;
+      const limpo = String(precoRaw).replace(/€/g, "").replace(/\s+/g, "").replace(",", ".");
+      const num = Number(limpo);
+      return Number.isFinite(num) && num >= 0 ? num : null;
+    }
+
+    function formatEuroPt(valor) {
+      return Number(valor || 0).toLocaleString("pt-PT", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      }) + " €";
+    }
+
+    function mostrarToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(mostrarToast._t);
+      mostrarToast._t = setTimeout(() => el.classList.remove("show"), 2000);
     }
 
     function parseCsvLine(line) {
@@ -433,6 +640,85 @@
       }).filter(Boolean);
     }
 
+    function renderCartDrawer() {
+      const itens = typeof lerCarrinho === "function" ? lerCarrinho() : [];
+      const countEl = document.getElementById("cart-count");
+      const listEl = document.getElementById("cart-items-list");
+      const totalEl = document.getElementById("cart-total-value");
+      const checkoutLink = document.getElementById("go-checkout-link");
+
+      countEl.textContent = typeof totalUnidadesCarrinho === "function"
+        ? totalUnidadesCarrinho(itens)
+        : itens.length;
+
+      if (!itens.length) {
+        listEl.innerHTML = "<p style='color: var(--text-muted); font-size: 0.92rem;'>O carrinho está vazio. Adiciona peças para encomendar.</p>";
+        totalEl.textContent = "0,00 €";
+        checkoutLink.style.opacity = "0.5";
+        checkoutLink.style.pointerEvents = "none";
+        return;
+      }
+
+      checkoutLink.style.opacity = "1";
+      checkoutLink.style.pointerEvents = "auto";
+
+      let soma = 0;
+      let faltaPreco = false;
+
+      listEl.innerHTML = itens.map((item, i) => {
+        const precoNum = parsePrecoNum(item.preco);
+        if (precoNum !== null) soma += precoNum * Number(item.quantidade || 1);
+        else faltaPreco = true;
+
+        return `
+          <div class="cart-item" data-idx="${i}">
+            <div class="cart-item-row">
+              <div>
+                <div style="font-weight: 700; font-size: 0.95rem;">${item.produto}</div>
+                <div style="color: var(--text-muted); font-size: 0.82rem;">Cor: ${item.cor || "Padrão"}</div>
+              </div>
+              <button type="button" class="cart-remove">Remover</button>
+            </div>
+            <div class="cart-item-row" style="align-items: center;">
+              <div class="cart-qty">
+                <button type="button" class="qty-dec">-</button>
+                <span>${item.quantidade}</span>
+                <button type="button" class="qty-inc">+</button>
+              </div>
+              <div style="font-weight: 700; font-size: 0.9rem;">
+                ${precoNum !== null ? formatEuroPt(precoNum * Number(item.quantidade || 1)) : "A confirmar"}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      totalEl.textContent = faltaPreco ? `${formatEuroPt(soma)} (+ a confirmar)` : formatEuroPt(soma);
+
+      listEl.querySelectorAll(".qty-dec").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const i = Number(btn.closest(".cart-item").dataset.idx);
+          const atual = Number(lerCarrinho()[i]?.quantidade || 1);
+          atualizarQuantidadeItem(i, atual - 1);
+        });
+      });
+
+      listEl.querySelectorAll(".qty-inc").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const i = Number(btn.closest(".cart-item").dataset.idx);
+          const atual = Number(lerCarrinho()[i]?.quantidade || 1);
+          atualizarQuantidadeItem(i, atual + 1);
+        });
+      });
+
+      listEl.querySelectorAll(".cart-remove").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const i = Number(btn.closest(".cart-item").dataset.idx);
+          removerItemCarrinho(i);
+        });
+      });
+    }
+
     function renderProducts(categoria) {
       categoriaAtiva = categoria;
       const lista = categoria === "Todos"
@@ -459,7 +745,10 @@
                 <div class="colors-label">Cor escolhida: <strong id="selected-color-${idx}">${corInicial}</strong></div>
                 <div class="colors-list">${chips}</div>
               </div>
-              <a id="order-btn-${idx}" class="order-btn" href="${buildOrderLink(p.nome, corInicial)}">Encomendar</a>
+              <div class="card-actions">
+                <button type="button" class="add-cart-btn" data-idx="${idx}">+ Carrinho</button>
+                <a id="order-btn-${idx}" class="order-btn" href="${LINK_FORMULARIO}">Encomendar</a>
+              </div>
             </div>
           </article>
         `;
@@ -472,7 +761,38 @@
           chip.parentElement.querySelectorAll(".color-chip").forEach(c => c.classList.remove("selected"));
           chip.classList.add("selected");
           document.getElementById(`selected-color-${cardIdx}`).textContent = cor;
-          document.getElementById(`order-btn-${cardIdx}`).href = buildOrderLink(lista[cardIdx].nome, cor);
+        });
+      });
+
+      grid.querySelectorAll(".add-cart-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const idx = Number(btn.dataset.idx);
+          const p = lista[idx];
+          const cor = document.getElementById(`selected-color-${idx}`).textContent;
+          adicionarAoCarrinho({
+            produto: p.nome,
+            cor,
+            quantidade: 1,
+            preco: parsePrecoNum(p.preco),
+            imagem: p.imagem
+          });
+          mostrarToast(`Adicionado: ${p.nome} (${cor})`);
+        });
+      });
+
+      grid.querySelectorAll(".order-btn").forEach((link, idx) => {
+        link.addEventListener("click", (e) => {
+          e.preventDefault();
+          const p = lista[idx];
+          const cor = document.getElementById(`selected-color-${idx}`).textContent;
+          adicionarAoCarrinho({
+            produto: p.nome,
+            cor,
+            quantidade: 1,
+            preco: parsePrecoNum(p.preco),
+            imagem: p.imagem
+          });
+          window.location.href = LINK_FORMULARIO;
         });
       });
     }
@@ -502,7 +822,23 @@
       });
     });
 
+    document.getElementById("open-cart-btn").addEventListener("click", () => {
+      renderCartDrawer();
+      document.getElementById("cart-backdrop").classList.add("open");
+    });
+
+    document.getElementById("close-cart-btn").addEventListener("click", () => {
+      document.getElementById("cart-backdrop").classList.remove("open");
+    });
+
+    document.getElementById("cart-backdrop").addEventListener("click", (e) => {
+      if (e.target.id === "cart-backdrop") e.currentTarget.classList.remove("open");
+    });
+
+    window.addEventListener("cart:updated", renderCartDrawer);
+
     renderProducts("Todos");
+    renderCartDrawer();
     carregarProdutosDoSheet();
   </script>
 </body>
