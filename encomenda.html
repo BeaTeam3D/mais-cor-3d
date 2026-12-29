@@ -33,7 +33,7 @@
 
     .container {
       width: 100%;
-      max-width: 680px;
+      max-width: 720px;
       margin: 0 auto;
       padding: 28px 20px 56px;
     }
@@ -102,6 +102,74 @@
       padding: 14px 16px;
       margin-bottom: 22px;
       font-size: 0.94rem;
+    }
+
+    .cart-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .cart-item {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .cart-item-meta {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .cart-item-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .qty-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .qty-value {
+      min-width: 22px;
+      text-align: center;
+      font-weight: 700;
+    }
+
+    .remove-btn {
+      background: transparent;
+      border: 1px solid #d9a7ad;
+      color: #b42318;
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .cart-total-row {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      font-weight: 800;
+      font-size: 1rem;
     }
 
     .field {
@@ -199,29 +267,19 @@
 
     <main class="card">
       <h1>Finalizar encomenda</h1>
-      <p class="subtitle">Confirma a peça, a cor e os dados de entrega. Receberás confirmação por email.</p>
+      <p class="subtitle">Revê as peças, cores e quantidades no carrinho e preenche os dados de entrega. Receberás confirmação por email.</p>
 
       <div class="selection-box" id="resumo-selecao">
-        Peça selecionada: <strong id="resumo-produto">A carregar...</strong> · Cor: <strong id="resumo-cor">-</strong>
+        <div style="font-weight: 700;">Itens no carrinho</div>
+        <div id="cart-items-container" class="cart-list"></div>
+        <div class="cart-total-row">
+          <span>Total estimado</span>
+          <span id="cart-total">0,00 €</span>
+        </div>
       </div>
 
       <form id="order-form">
         <div class="grid-2">
-          <div class="field">
-            <label for="produto">Peça</label>
-            <input id="produto" name="produto" type="text" required />
-          </div>
-          <div class="field">
-            <label for="cor">Cor escolhida</label>
-            <input id="cor" name="cor" type="text" required />
-          </div>
-        </div>
-
-        <div class="grid-2">
-          <div class="field">
-            <label for="quantidade">Quantidade</label>
-            <input id="quantidade" name="quantidade" type="number" min="1" value="1" required />
-          </div>
           <div class="field">
             <label for="pagamento">Preferência de pagamento</label>
             <select id="pagamento" name="pagamento">
@@ -229,11 +287,10 @@
               <option value="Transferência bancária">Transferência bancária</option>
             </select>
           </div>
-        </div>
-
-        <div class="field">
-          <label for="nome">Nome completo</label>
-          <input id="nome" name="nome" type="text" required />
+          <div class="field">
+            <label for="nome">Nome completo</label>
+            <input id="nome" name="nome" type="text" required />
+          </div>
         </div>
 
         <div class="grid-2">
@@ -268,45 +325,139 @@
     </main>
   </div>
 
+  <script src="cart.js"></script>
   <script>
     const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyTeMC4qPgv6UKZYgKT9WUEJwYH3ByybjQWwMfiSyi489OKz4LUR5fdxBf8U94gXCOn1w/exec";
 
-    const params = new URLSearchParams(window.location.search);
-    const produtoParam = params.get("produto") || "";
-    const corParam = params.get("cor") || "";
-
-    const inputProduto = document.getElementById("produto");
-    const inputCor = document.getElementById("cor");
-    const resumoProduto = document.getElementById("resumo-produto");
-    const resumoCor = document.getElementById("resumo-cor");
-
-    inputProduto.value = produtoParam;
-    inputCor.value = corParam;
-    resumoProduto.textContent = produtoParam || "Por definir";
-    resumoCor.textContent = corParam || "Por definir";
-
-    function atualizarResumo() {
-      resumoProduto.textContent = inputProduto.value.trim() || "Por definir";
-      resumoCor.textContent = inputCor.value.trim() || "Por definir";
-    }
-    inputProduto.addEventListener("input", atualizarResumo);
-    inputCor.addEventListener("input", atualizarResumo);
-
+    const cartContainer = document.getElementById("cart-items-container");
+    const cartTotalEl = document.getElementById("cart-total");
     const form = document.getElementById("order-form");
     const submitBtn = document.getElementById("submit-btn");
     const statusEl = document.getElementById("status");
+
+    function parsePrecoNum(precoRaw) {
+      if (typeof precoRaw === "number") return Number.isFinite(precoRaw) ? precoRaw : null;
+      if (!precoRaw) return null;
+      const limpo = String(precoRaw).replace(/€/g, "").replace(/\s+/g, "").replace(",", ".");
+      const num = Number(limpo);
+      return Number.isFinite(num) && num >= 0 ? num : null;
+    }
+
+    function formatEuroPt(valor) {
+      return Number(valor || 0).toLocaleString("pt-PT", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      }) + " €";
+    }
+
+    function escapeHtml(texto) {
+      return String(texto || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function hidratarParametrosLegados() {
+      const params = new URLSearchParams(window.location.search);
+      const produtoParam = (params.get("produto") || "").trim();
+      const corParam = (params.get("cor") || "").trim();
+      if (produtoParam && typeof adicionarAoCarrinho === "function" && lerCarrinho().length === 0) {
+        adicionarAoCarrinho({
+          produto: produtoParam,
+          cor: corParam || "Padrão",
+          quantidade: 1,
+          preco: null
+        });
+      }
+    }
+
+    function renderizarCarrinho() {
+      const itens = typeof lerCarrinho === "function" ? lerCarrinho() : [];
+
+      if (!itens.length) {
+        cartContainer.innerHTML = '<div class="cart-item-meta">O carrinho está vazio. <a href="./">Volta ao catálogo</a> para adicionar peças.</div>';
+        cartTotalEl.textContent = "0,00 €";
+        submitBtn.disabled = true;
+        return;
+      }
+
+      submitBtn.disabled = false;
+      let total = 0;
+      let temPrecoEmFalta = false;
+
+      cartContainer.innerHTML = itens.map((item, idx) => {
+        const qtd = Math.max(1, Number(item.quantidade || 1));
+        const precoNum = parsePrecoNum(item.preco);
+        let subtotalLabel = "Calculado no email";
+
+        if (precoNum !== null) {
+          const subtotal = precoNum * qtd;
+          total += subtotal;
+          subtotalLabel = formatEuroPt(subtotal);
+        } else {
+          temPrecoEmFalta = true;
+        }
+
+        return `
+          <div class="cart-item" data-idx="${idx}">
+            <div>
+              <div style="font-weight: 700;">${escapeHtml(item.produto)}</div>
+              <div class="cart-item-meta">Cor: ${escapeHtml(item.cor || "Padrão")} · ${escapeHtml(subtotalLabel)}</div>
+            </div>
+            <div class="cart-item-actions">
+              <button type="button" class="qty-btn qty-dec" aria-label="Diminuir quantidade">-</button>
+              <span class="qty-value">${qtd}</span>
+              <button type="button" class="qty-btn qty-inc" aria-label="Aumentar quantidade">+</button>
+              <button type="button" class="remove-btn">Remover</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      cartTotalEl.textContent = temPrecoEmFalta
+        ? `${formatEuroPt(total)} (sujeito a confirmação)`
+        : formatEuroPt(total);
+    }
+
+    cartContainer.addEventListener("click", (e) => {
+      const row = e.target.closest(".cart-item");
+      if (!row) return;
+      const idx = Number(row.dataset.idx);
+      const itens = lerCarrinho();
+      const atual = Number(itens[idx]?.quantidade || 1);
+
+      if (e.target.classList.contains("qty-dec")) atualizarQuantidadeItem(idx, atual - 1);
+      if (e.target.classList.contains("qty-inc")) atualizarQuantidadeItem(idx, atual + 1);
+      if (e.target.classList.contains("remove-btn")) removerItemCarrinho(idx);
+      renderizarCarrinho();
+    });
 
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
       statusEl.className = "status";
 
-      const dados = Object.fromEntries(new FormData(form).entries());
-
-      if (!APPS_SCRIPT_URL) {
+      const itens = typeof lerCarrinho === "function" ? lerCarrinho() : [];
+      if (!itens.length) {
         statusEl.className = "status err";
-        statusEl.textContent = "Falta configurar o APPS_SCRIPT_URL no encomenda.html.";
+        statusEl.textContent = "Adiciona pelo menos uma peça ao carrinho antes de enviar.";
         return;
       }
+
+      const dadosForm = Object.fromEntries(new FormData(form).entries());
+      const itensLimpos = itens.map(item => ({
+        produto: String(item.produto || "").trim(),
+        cor: String(item.cor || "").trim(),
+        quantidade: Math.max(1, Number(item.quantidade || 1))
+      }));
+
+      const payload = {
+        ...dadosForm,
+        produto: itensLimpos[0].produto,
+        cor: itensLimpos[0].cor,
+        quantidade: itensLimpos.reduce((acc, it) => acc + it.quantidade, 0),
+        itens: itensLimpos
+      };
 
       submitBtn.disabled = true;
       submitBtn.textContent = "A enviar...";
@@ -316,21 +467,26 @@
           method: "POST",
           mode: "no-cors",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify(dados)
+          body: JSON.stringify(payload)
         });
 
+        limparCarrinho();
         form.reset();
-        atualizarResumo();
+        renderizarCarrinho();
         statusEl.className = "status ok";
-        statusEl.textContent = "Encomenda registada. Entraremos em contacto por email para confirmar.";
+        statusEl.textContent = "Encomenda registada. Entraremos em contacto por email com o resumo, o valor total e os dados de pagamento.";
       } catch (_) {
         statusEl.className = "status err";
         statusEl.textContent = "Não foi possível enviar agora. Tenta novamente ou escreve para maiscor3d@gmail.com.";
-      } finally {
         submitBtn.disabled = false;
+      } finally {
         submitBtn.textContent = "Enviar encomenda";
       }
     });
+
+    window.addEventListener("cart:updated", renderizarCarrinho);
+    hidratarParametrosLegados();
+    renderizarCarrinho();
   </script>
 </body>
 </html>
