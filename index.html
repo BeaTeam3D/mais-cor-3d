@@ -40,41 +40,57 @@
     }
 
     header {
-      text-align: center;
-      padding: 48px 20px 32px;
+      padding: 28px 20px 32px;
       background: var(--bg);
     }
 
-    .brand {
+    .header-inner {
+      position: relative;
       display: flex;
-      flex-direction: column;
       align-items: center;
-      gap: 14px;
-      margin-bottom: 14px;
+      justify-content: center;
+      min-height: 84px;
+    }
+
+    .brand-corner {
+      position: absolute;
+      left: 0;
+      top: 50%;
+      transform: translateY(-50%);
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
     }
 
     .brand-logo {
-      width: 88px;
-      height: 88px;
+      width: 68px;
+      height: 68px;
       object-fit: contain;
       border-radius: 50%;
       background: #ffffff;
-      padding: 6px;
+      padding: 5px;
       border: 1px solid var(--border);
+      box-shadow: 0 4px 12px rgba(24, 27, 37, 0.08);
+    }
+
+    .hero-center {
+      text-align: center;
+      max-width: 640px;
     }
 
     .titulo-brilho {
-      font-size: clamp(2.4rem, 7vw, 4.2rem);
+      font-size: clamp(2.4rem, 6.5vw, 4.1rem);
       font-weight: 900;
       letter-spacing: 0.02em;
       line-height: 1.1;
       color: #181b25;
-      background: linear-gradient(90deg, #ff2a5f, #ff8800, #0099ff, #8a2be2, #ff2a5f);
+      background: linear-gradient(90deg, #0099ff, #3b6ef5, #8a2be2, #ff2a5f, #0099ff);
       background-size: 300% auto;
       -webkit-background-clip: text;
       background-clip: text;
       -webkit-text-fill-color: transparent;
-      animation: moverCores 4.5s linear infinite, pulsarBrilho 2.5s ease-in-out infinite alternate;
+      animation: moverCores 5s linear infinite, pulsarBrilho 2.5s ease-in-out infinite alternate;
     }
 
     @keyframes moverCores {
@@ -84,12 +100,12 @@
 
     @keyframes pulsarBrilho {
       0% { filter: drop-shadow(0 0 2px rgba(0, 0, 0, 0.08)); }
-      100% { filter: drop-shadow(0 0 8px rgba(0, 153, 255, 0.25)); }
+      100% { filter: drop-shadow(0 0 9px rgba(59, 110, 245, 0.25)); }
     }
 
     .subtitle {
-      max-width: 600px;
-      margin: 0 auto;
+      margin: 12px auto 0;
+      max-width: 580px;
       color: var(--text-muted);
       font-size: 1.05rem;
     }
@@ -99,7 +115,7 @@
       flex-wrap: wrap;
       justify-content: center;
       gap: 10px;
-      margin: 28px auto 36px;
+      margin: 24px auto 36px;
     }
 
     .filter-btn {
@@ -117,7 +133,7 @@
     .filter-btn:hover { background: var(--surface-hover); color: var(--text); }
 
     .filter-btn.active {
-      background: linear-gradient(90deg, #ff2a5f, #8a2be2, #0099ff);
+      background: linear-gradient(90deg, #0099ff, #8a2be2, #ff2a5f);
       color: #ffffff;
       border-color: transparent;
     }
@@ -230,18 +246,38 @@
     }
 
     footer a { color: var(--accent); text-decoration: none; }
+
+    @media (max-width: 720px) {
+      .header-inner {
+        flex-direction: column;
+        gap: 14px;
+      }
+
+      .brand-corner {
+        position: static;
+        transform: none;
+      }
+
+      .brand-logo {
+        width: 60px;
+        height: 60px;
+      }
+    }
   </style>
 </head>
 <body>
   <header>
-    <div class="container">
-      <div class="brand">
+    <div class="container header-inner">
+      <a href="#top" class="brand-corner" aria-label="Início Mais COR 3D">
         <img src="logo.jpg" alt="Logótipo Mais COR 3D" class="brand-logo" onerror="this.style.display='none'" />
+      </a>
+
+      <div class="hero-center">
         <h1 class="titulo-brilho">Mais COR 3D</h1>
+        <p class="subtitle">
+          Explora as nossas peças em 3D, escolhe a tua cor favorita e, se te agradar, faz uma encomenda.
+        </p>
       </div>
-      <p class="subtitle">
-        Explora as nossas peças em 3D, escolhe a tua cor favorita e, se te agradar, faz uma encomenda.
-      </p>
     </div>
   </header>
 
@@ -284,12 +320,15 @@
   <script>
     const LINK_FORMULARIO = "https://tally.so/r/TEU-FORMULARIO";
 
-    const produtos = [
+    const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vToJxZuS0gGFqJibJsajjADTELV8VkJA4dV5M7gUqW95dV3z2MjAcGD9JmmQbvgdEFwq5db3bi_QHbT/pub?output=csv";
+
+    // Backup local apenas caso o Google Sheets não carregue ou não devolva produtos ativos
+    const produtosFallback = [
       {
         nome: "Candeeiro Geométrico LED",
         categoria: "Candeeiros",
         preco: "24,90 €",
-        descricao: "PLA • Luz quente LED incluída",
+        descricao: "Luz quente LED incluída",
         imagem: "https://placehold.co/600x600/e6e8ed/181b25?text=Candeeiro+3D",
         cores: ["Branco", "Preto", "Dourado", "Azul"]
       },
@@ -297,7 +336,7 @@
         nome: "Difusor de Aroma Minimalista",
         categoria: "Difusores de aroma",
         preco: "14,50 €",
-        descricao: "PLA+ • Essências e ambientes",
+        descricao: "Essências e ambientes",
         imagem: "https://placehold.co/600x600/e6e8ed/181b25?text=Difusor+3D",
         cores: ["Bege", "Terracota", "Preto", "Branco"]
       },
@@ -305,19 +344,22 @@
         nome: "Fidget Articulado Espiral",
         categoria: "Sensoriais",
         preco: "7,50 €",
-        descricao: "PLA Silk • Textura suave ao toque",
+        descricao: "Textura suave ao toque",
         imagem: "https://placehold.co/600x600/e6e8ed/181b25?text=Sensorial+3D",
-        cores: ["Arco-íris", "Roxo Silk", "Verde Neon"]
+        cores: ["Arco-íris", "Roxo", "Verde Neon"]
       },
       {
         nome: "Jogo 4 em Linha Compacto",
         categoria: "Jogos",
         preco: "12,00 €",
-        descricao: "PLA • Portátil para viagens",
+        descricao: "Portátil para viagens",
         imagem: "https://placehold.co/600x600/e6e8ed/181b25?text=Jogo+3D",
         cores: ["Preto/Vermelho", "Azul/Amarelo", "Branco/Verde"]
       }
     ];
+
+    let produtos = [...produtosFallback];
+    let categoriaAtiva = "Todos";
 
     const grid = document.getElementById("products-grid");
     const filterButtons = document.querySelectorAll(".filter-btn");
@@ -328,7 +370,71 @@
       return `${LINK_FORMULARIO}${sep}produto=${encodeURIComponent(nome)}&cor=${encodeURIComponent(cor)}`;
     }
 
+    function parseCsvLine(line) {
+      const cols = [];
+      let atual = "";
+      let emAspas = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '"') {
+          if (emAspas && line[i + 1] === '"') {
+            atual += '"';
+            i++;
+          } else {
+            emAspas = !emAspas;
+          }
+        } else if (ch === "," && !emAspas) {
+          cols.push(atual.trim());
+          atual = "";
+        } else {
+          atual += ch;
+        }
+      }
+      cols.push(atual.trim());
+      return cols;
+    }
+
+    function parseProdutosCsv(csvText) {
+      const linhas = csvText
+        .split(/\r?\n/)
+        .map(l => l.trim())
+        .filter(Boolean);
+      if (linhas.length < 2) return [];
+
+      const headers = parseCsvLine(linhas[0]).map(h => h.toLowerCase());
+      const idxNome = headers.indexOf("nome");
+      const idxCat = headers.indexOf("categoria");
+      const idxPreco = headers.indexOf("preco");
+      const idxDesc = headers.indexOf("descricao");
+      const idxImg = headers.indexOf("imagem");
+      const idxCores = headers.indexOf("cores");
+      const idxAtivo = headers.indexOf("ativo");
+
+      return linhas.slice(1).map(linha => {
+        const c = parseCsvLine(linha);
+        const ativo = idxAtivo >= 0 ? (c[idxAtivo] || "sim").toLowerCase() : "sim";
+        if (ativo === "nao" || ativo === "não" || ativo === "false" || ativo === "0") return null;
+
+        const nome = idxNome >= 0 ? c[idxNome] : "";
+        if (!nome) return null;
+
+        const categoria = idxCat >= 0 && c[idxCat] ? c[idxCat] : "Todos";
+        const precoRaw = idxPreco >= 0 ? c[idxPreco] : "";
+        const preco = precoRaw && !precoRaw.includes("€") ? `${precoRaw} €` : (precoRaw || "Sob consulta");
+        const descricao = idxDesc >= 0 ? c[idxDesc] : "";
+        const imagem = idxImg >= 0 && c[idxImg]
+          ? c[idxImg]
+          : `https://placehold.co/600x600/e6e8ed/181b25?text=${encodeURIComponent(nome)}`;
+        const cores = idxCores >= 0 && c[idxCores]
+          ? c[idxCores].split(/[;|]/).map(x => x.trim()).filter(Boolean)
+          : ["Padrão"];
+
+        return { nome, categoria, preco, descricao, imagem, cores };
+      }).filter(Boolean);
+    }
+
     function renderProducts(categoria) {
+      categoriaAtiva = categoria;
       const lista = categoria === "Todos"
         ? produtos
         : produtos.filter(p => p.categoria === categoria);
@@ -371,6 +477,23 @@
       });
     }
 
+    async function carregarProdutosDoSheet() {
+      if (!SHEET_CSV_URL) return;
+      try {
+        const sep = SHEET_CSV_URL.includes("?") ? "&" : "?";
+        const res = await fetch(`${SHEET_CSV_URL}${sep}_t=${Date.now()}`, { cache: "no-store" });
+        if (!res.ok) return;
+        const csv = await res.text();
+        const listaSheet = parseProdutosCsv(csv);
+        if (!listaSheet.length) return;
+
+        produtos = listaSheet;
+        renderProducts(categoriaAtiva);
+      } catch (_) {
+        // Mantém produtosFallback se a folha não estiver acessível
+      }
+    }
+
     filterButtons.forEach(btn => {
       btn.addEventListener("click", () => {
         filterButtons.forEach(b => b.classList.remove("active"));
@@ -380,6 +503,7 @@
     });
 
     renderProducts("Todos");
+    carregarProdutosDoSheet();
   </script>
 </body>
 </html>
