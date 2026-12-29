@@ -5,18 +5,18 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Mais COR 3D — Peças em 3D por Encomenda</title>
 
-  <link rel="icon" type="image/png" href="logo.png" />
-  <link rel="apple-touch-icon" href="logo.png" />
+  <link rel="icon" type="image/jpeg" href="logo.jpg" />
+  <link rel="apple-touch-icon" href="logo.jpg" />
 
   <style>
     :root {
-      --bg: #2f3440;           /* cinzento principal do fundo */
-      --surface: #3b4150;      /* cinzento dos cartões e filtros */
-      --surface-hover: #474f61;
-      --text: #f5f7fb;
-      --text-muted: #d0d6e4;
-      --border: #555e73;
-      --accent: #33ccff;
+      --bg: #e6e8ed;
+      --surface: #f4f5f8;
+      --surface-hover: #ffffff;
+      --text: #181b25;
+      --text-muted: #525a6b;
+      --border: #cfd5e0;
+      --accent: #0077cc;
       --radius: 16px;
     }
 
@@ -42,7 +42,7 @@
     header {
       text-align: center;
       padding: 48px 20px 32px;
-      background: radial-gradient(circle at top, rgba(51, 204, 255, 0.14), transparent 60%);
+      background: var(--bg);
     }
 
     .brand {
@@ -58,7 +58,7 @@
       height: 88px;
       object-fit: contain;
       border-radius: 50%;
-      background: rgba(255, 255, 255, 0.04);
+      background: #ffffff;
       padding: 6px;
       border: 1px solid var(--border);
     }
@@ -68,8 +68,8 @@
       font-weight: 900;
       letter-spacing: 0.02em;
       line-height: 1.1;
-      color: #ffffff;
-      background: linear-gradient(90deg, #ff4d4d, #ffcc00, #33ccff, #cc66ff, #ff4d4d);
+      color: #181b25;
+      background: linear-gradient(90deg, #ff2a5f, #ff8800, #0099ff, #8a2be2, #ff2a5f);
       background-size: 300% auto;
       -webkit-background-clip: text;
       background-clip: text;
@@ -83,8 +83,8 @@
     }
 
     @keyframes pulsarBrilho {
-      0% { filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.25)); }
-      100% { filter: drop-shadow(0 0 18px rgba(51, 204, 255, 0.65)); }
+      0% { filter: drop-shadow(0 0 2px rgba(0, 0, 0, 0.08)); }
+      100% { filter: drop-shadow(0 0 8px rgba(0, 153, 255, 0.25)); }
     }
 
     .subtitle {
@@ -117,8 +117,8 @@
     .filter-btn:hover { background: var(--surface-hover); color: var(--text); }
 
     .filter-btn.active {
-      background: linear-gradient(90deg, #ff4d4d, #cc66ff, #33ccff);
-      color: #fff;
+      background: linear-gradient(90deg, #ff2a5f, #8a2be2, #0099ff);
+      color: #ffffff;
       border-color: transparent;
     }
 
@@ -140,7 +140,7 @@
 
     .card-img-wrap {
       aspect-ratio: 1 / 1;
-      background: #12151d;
+      background: #dce0e8;
       position: relative;
       overflow: hidden;
     }
@@ -151,13 +151,13 @@
       position: absolute;
       top: 12px;
       left: 12px;
-      background: rgba(15, 17, 23, 0.85);
-      color: var(--text);
+      background: rgba(24, 27, 37, 0.85);
+      color: #ffffff;
       font-size: 0.75rem;
       font-weight: 600;
       padding: 4px 10px;
       border-radius: 999px;
-      border: 1px solid rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.14);
     }
 
     .card-body { padding: 16px; display: flex; flex-direction: column; flex: 1; gap: 10px; }
@@ -173,14 +173,14 @@
       padding: 4px 10px;
       border-radius: 8px;
       border: 1px solid var(--border);
-      background: #12151d;
+      background: #e6e8ed;
       color: var(--text);
       cursor: pointer;
     }
 
     .color-chip.selected {
       border-color: var(--accent);
-      background: rgba(51, 204, 255, 0.18);
+      background: rgba(0, 119, 204, 0.14);
       font-weight: 600;
     }
 
@@ -189,13 +189,35 @@
       width: 100%;
       text-align: center;
       text-decoration: none;
-      background: var(--text);
-      color: var(--bg);
+      background: #181b25;
+      color: #ffffff;
       font-weight: 700;
       font-size: 0.95rem;
       padding: 11px 14px;
       border-radius: 10px;
       margin-top: 6px;
+    }
+
+    .info-bar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      margin-bottom: 48px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 20px;
+    }
+
+    .info-item h3 {
+      font-size: 0.98rem;
+      margin-bottom: 6px;
+      color: var(--text);
+    }
+
+    .info-item p {
+      font-size: 0.88rem;
+      color: var(--text-muted);
     }
 
     footer {
@@ -214,7 +236,7 @@
   <header>
     <div class="container">
       <div class="brand">
-        <img src="logo.png" alt="Logótipo Mais COR 3D" class="brand-logo" onerror="this.style.display='none'" />
+        <img src="logo.jpg" alt="Logótipo Mais COR 3D" class="brand-logo" onerror="this.style.display='none'" />
         <h1 class="titulo-brilho">Mais COR 3D</h1>
       </div>
       <p class="subtitle">
@@ -233,6 +255,21 @@
     </div>
 
     <section id="products-grid" class="products-grid" aria-live="polite"></section>
+
+    <section class="info-bar">
+      <div class="info-item">
+        <h3>1. Escolhe a peça e a cor</h3>
+        <p>Seleciona a tua cor favorita diretamente no cartão e clica em Encomendar.</p>
+      </div>
+      <div class="info-item">
+        <h3>2. Envio sem expor o teu contacto</h3>
+        <p>A encomenda é enviada através do nosso formulário seguro e confirmada por email.</p>
+      </div>
+      <div class="info-item">
+        <h3>3. Pagamento e Prazos</h3>
+        <p>Transferência bancária ou MB WAY (a pedido). Produção estimada de 2 a 5 dias úteis.</p>
+      </div>
+    </section>
   </main>
 
   <footer>
@@ -253,7 +290,7 @@
         categoria: "Candeeiros",
         preco: "24,90 €",
         descricao: "PLA • Luz quente LED incluída",
-        imagem: "https://placehold.co/600x600/181b25/33ccff?text=Candeeiro+3D",
+        imagem: "https://placehold.co/600x600/e6e8ed/181b25?text=Candeeiro+3D",
         cores: ["Branco", "Preto", "Dourado", "Azul"]
       },
       {
@@ -261,7 +298,7 @@
         categoria: "Difusores de aroma",
         preco: "14,50 €",
         descricao: "PLA+ • Essências e ambientes",
-        imagem: "https://placehold.co/600x600/181b25/cc66ff?text=Difusor+3D",
+        imagem: "https://placehold.co/600x600/e6e8ed/181b25?text=Difusor+3D",
         cores: ["Bege", "Terracota", "Preto", "Branco"]
       },
       {
@@ -269,7 +306,7 @@
         categoria: "Sensoriais",
         preco: "7,50 €",
         descricao: "PLA Silk • Textura suave ao toque",
-        imagem: "https://placehold.co/600x600/181b25/ffcc00?text=Sensorial+3D",
+        imagem: "https://placehold.co/600x600/e6e8ed/181b25?text=Sensorial+3D",
         cores: ["Arco-íris", "Roxo Silk", "Verde Neon"]
       },
       {
@@ -277,7 +314,7 @@
         categoria: "Jogos",
         preco: "12,00 €",
         descricao: "PLA • Portátil para viagens",
-        imagem: "https://placehold.co/600x600/181b25/ff4d4d?text=Jogo+3D",
+        imagem: "https://placehold.co/600x600/e6e8ed/181b25?text=Jogo+3D",
         cores: ["Preto/Vermelho", "Azul/Amarelo", "Branco/Verde"]
       }
     ];
