@@ -318,7 +318,7 @@
   </footer>
 
   <script>
-    const LINK_FORMULARIO = "https://tally.so/r/TEU-FORMULARIO";
+    const LINK_FORMULARIO = "encomenda.html";
 
     const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vToJxZuS0gGFqJibJsajjADTELV8VkJA4dV5M7gUqW95dV3z2MjAcGD9JmmQbvgdEFwq5db3bi_QHbT/pub?output=csv";
 
@@ -459,7 +459,7 @@
                 <div class="colors-label">Cor escolhida: <strong id="selected-color-${idx}">${corInicial}</strong></div>
                 <div class="colors-list">${chips}</div>
               </div>
-              <a id="order-btn-${idx}" class="order-btn" href="${buildOrderLink(p.nome, corInicial)}" target="_blank" rel="noopener noreferrer">Encomendar</a>
+              <a id="order-btn-${idx}" class="order-btn" href="${buildOrderLink(p.nome, corInicial)}">Encomendar</a>
             </div>
           </article>
         `;
